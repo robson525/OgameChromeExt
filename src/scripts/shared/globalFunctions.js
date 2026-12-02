@@ -1,4 +1,4 @@
-const planetsUpgradeList = ["Colonia5", "Illidan"];
+const planetsUpgradeList = ["Colonia5", "Illidan", "Arthas"];
 
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 const getTime = () => {
@@ -11,6 +11,24 @@ async function reloadPage(seconds) {
     await delay(1000 * seconds);
     console.log(getTime(),  'Reloading the page ...');
     window.location.reload();
+}
+
+function getPlanetObj(planet) {
+    const mainTargetName = planet.find(".planet-name").html().trim();
+    const mainTargetKoords = planet.find(".planet-koords").html().trim();
+
+    const targetKoordsSplit = mainTargetKoords.split(':');
+    const targetGalaxy = targetKoordsSplit[0];
+    const targetSystem = targetKoordsSplit[1];
+    const targetPlanet = targetKoordsSplit[2];
+
+    return {
+        name: mainTargetName,
+        koords: mainTargetKoords,
+        galaxy: targetGalaxy,
+        system: targetSystem,
+        planet: targetPlanet
+    };
 }
 
 function getTechnology(technology) {
@@ -37,12 +55,12 @@ async function upgradeTechnology(technology) {
      upgradeButton[0].click();
 }
 
-async function getPlanets(){
+function getPlanets(){
     return jQuery("#planetList a.planetlink");
 }
 
-async function getPlanetsNames(){
-    const planets = await getPlanets();
+function getPlanetsNames(){
+    const planets = getPlanets();
     const planetNames = [];
     for(let i = 0; i < planets.length; i++) {
         const planet = jQuery(planets[i]);
@@ -52,21 +70,21 @@ async function getPlanetsNames(){
     return planetNames;
 }
 
-async function getHightlightPlanet(){
-    const planets = await getPlanets();
+function getHightlightPlanet(){
+    const planets = getPlanets();
     if(planets.length > 1) {
         return jQuery("#planetList div.hightlightPlanet");
     } else {
          return jQuery(jQuery("#planetList div.smallplanet")[0]);
     }
 }
-async function getHightlightPlanetName(){
-    const currentPlanet = await getHightlightPlanet();
+function getHightlightPlanetName(){
+    const currentPlanet = getHightlightPlanet();
     return currentPlanet.find(".planet-name").html().trim();
 }
 
-async function isCurrentPlanetInUpgradeList(){
-    const currentPlanet = await getHightlightPlanetName();
+function isCurrentPlanetInUpgradeList(){
+    const currentPlanet = getHightlightPlanetName();
     const isUpgradeable = planetsUpgradeList.includes(currentPlanet);
     if(isUpgradeable) {
         console.log(getTime(), 'Current planet is in the upgrade list. Proceeding...');
@@ -76,20 +94,18 @@ async function isCurrentPlanetInUpgradeList(){
     return isUpgradeable;
 }
 
-async function getPlanetsUpgradeable(icon){
-    const planets = await getPlanets();
+function getPlanetsUpgradeable(icon){
+    const planets = getPlanets();
     const upgradeablePlanets = [];
     for(let i = 0; i < planets.length; i++) {
         const planet = jQuery(planets[i]);
-        const planetName = planet.find(".planet-name").html().trim();
-        if(planetsUpgradeList.includes(planetName)) {
-            const constructionIcons = planet.parent().find("div.constructionIcons a.constructionIcon " + icon);
-            if(constructionIcons.length > 0) {
-                //console.log(getTime(), 'Construction in progress on planet: ' + planetName);
-            } else {
-                upgradeablePlanets.push(planetName);
-                //console.log(getTime(), 'No construction in progress on planet: ' + planetName);
-            }            
+        const planetName = planet.find(".planet-name").html().trim();  
+        const constructionIcons = planet.parent().find("div.constructionIcons a.constructionIcon " + icon);
+        if(constructionIcons.length > 0) {
+            //console.log(getTime(), 'Construction in progress on planet: ' + planetName);
+        } else {
+            upgradeablePlanets.push(planetName);
+            //console.log(getTime(), 'No construction in progress on planet: ' + planetName);
         }
     }
     return upgradeablePlanets;
@@ -107,10 +123,10 @@ async function goToPlanet(planetName){
     }
 }
 
-async function checkAtack(){
+function checkAtack(){
     const attackAlert = jQuery("#pageContent #top #notificationbarcomponent #attack_alert");
     if(attackAlert.length > 0) {
-        const currentPlanet = await getHightlightPlanetName();
+        const currentPlanet = getHightlightPlanetName();
         const planetAlert = jQuery("#planetList div.smallplanet .ogi-planet_alert");
         for(let i = 0; i < planetAlert.length; i++) {
             const planet = planetAlert[i];
@@ -130,7 +146,7 @@ async function checkAtack(){
     }   
 }
 
-async function goToView(view){
+function goToView(view){
     const viewButton = jQuery("#pageContent #left #toolbarcomponent ul li a span.textlabel:contains('" + view + "')");
     if(viewButton.length > 0) {
         console.log(getTime(), 'Navigating to view: ' + view);

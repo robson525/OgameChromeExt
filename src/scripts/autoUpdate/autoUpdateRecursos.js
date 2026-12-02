@@ -3,7 +3,7 @@ const resourcesEnergy = parseInt(jQuery("#top #resourcesbarcomponent #resources_
 async function checkSolarPlant() {
     if(resourcesEnergy < 0) {
         console.log(getTime(), 'Energy resources are negative.');
-        if(!autoUpdateList.includes("Planta de Energia Solar")) {
+        if(!checkAutoUpdateList("Planta de Energia Solar")) {
             console.log(getTime(), 'Solar plant is not in the auto-update list.');
             return false;
         }
@@ -14,40 +14,16 @@ async function checkSolarPlant() {
             upgradeTechnology(solarPlant);
         }
         console.log(getTime(), 'Solar plant is not upgradeable.');
-        await reloadPage(60 * 5);
         return true;
     }
     return false;
 }
 
-async function goToTheNextUpgradeablePlanet(upgradeablePlanets) {
-    const planetsNames = await getPlanetsNames();
-    const currentPlanet = await getHightlightPlanetName();
-    const currentPlanetIndex = planetsNames.indexOf(currentPlanet);
-
-    for(let i = currentPlanetIndex + 1; i < planetsNames.length; i++) {
-        if(upgradeablePlanets.includes(planetsNames[i])) {
-            await delay(5000);
-            await goToPlanet(planetsNames[i]);
-            return;
-        }
-    }
-    if(currentPlanet != upgradeablePlanets[0]) {
-        await delay(5000);
-        await goToPlanet(upgradeablePlanets[0]);
-    } else {
-        console.log(getTime(), 'No upgradeable planets to navigate to.');
-    }
-}
-
 async function checkAutoUpdateView() {
 
-    if(!autoUpdateList || autoUpdateList.length == 0) {
-        console.log(getTime(), 'Update supplies is disabled.', autoUpdateList);
-        return;
-    }
-
     if(await checkSolarPlant()) {
+        await goToTheNextUpgradeablePlanet();
+        await reloadPage(60 * 5);
         return;
     }
 
@@ -64,21 +40,16 @@ async function checkAutoUpdateView() {
         await upgradeTechnology(crystalMine.technology);
     } else if(deuteriumSynthesizer.level < crystalMine.level && deuteriumSynthesizer.isUpgradeable) {
         await upgradeTechnology(deuteriumSynthesizer.technology);
-    } else if(metalStorage.isUpgradeable) {
+    } else if(metalStorage.isUpgradeable && metalStorage.level <= (crystalStorage.level + 2)) {
         await upgradeTechnology(metalStorage.technology);
-    } else if(crystalStorage.isUpgradeable) {
+    } else if(crystalStorage.isUpgradeable && crystalStorage.level <= (deuteriumStorage.level + 2)) {
         await upgradeTechnology(crystalStorage.technology);
-    } else if(deuteriumStorage.isUpgradeable) {
+    } else if(deuteriumStorage.isUpgradeable && deuteriumStorage.level < crystalStorage.level) {
         await upgradeTechnology(deuteriumStorage.technology);
     } else {
         console.log(getTime(), 'No technology is upgradeable.');        
-        const upgradeablePlanets = await getPlanetsUpgradeable(".icon_wrench");        
-        if(upgradeablePlanets.length > 0) {
-            await goToTheNextUpgradeablePlanet(upgradeablePlanets);
-        }
-        else {
-            console.log(getTime(), 'No upgradeable planets found.');
-        }        
-        await reloadPage(60);
+        await goToTheNextUpgradeablePlanet();
     }
+
+    await reloadPage(60 * 5);
 }

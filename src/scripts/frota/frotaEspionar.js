@@ -140,6 +140,7 @@ async function spy() {
 }
 
 async function main() {
+    console.log(getTime(), "Starting Spionage.");
     if(currentView == "galaxy") {
         await init();
         if(ogameExtConfig.spy && ogameExtConfig.spy.enabled) {

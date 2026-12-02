@@ -11,6 +11,10 @@ const configForm = document.getElementById("configForm");
 const queryString = window.location.search;
 const urlParams = new URLSearchParams(queryString);
 const currentView = urlParams.get("component");
+const currentPlanet = (typeof getHightlightPlanet === "function") ? getHightlightPlanet() : null;
+const currentPlanetName = (typeof getHightlightPlanetName === "function") ? getHightlightPlanetName() : null;
+const currentPlanetObj = (typeof getHightlightPlanet === "function") ? getPlanetObj(currentPlanet) : null;
+const planetsObj = (typeof getPlanets === "function") ? Array.from(getPlanets()).map(planet => getPlanetObj(jQuery(planet))) : [];
 
 async function saveAutoLogin() {
   console.log("Saving autoLogin setting", configForm.autoLogin.checked);
@@ -159,14 +163,14 @@ async function loadConfigs() {
     await loadForm();
   }
 
-  if (typeof delay === "function") {
-    await delay(500);
+  await delay(100);
+  if (typeof autoUpdate === "function") {
+    console.log("Auto updating...");
+    await autoUpdate();
   }
   if (typeof main === "function") {
+    console.log("Running main function...");
     await main();
-  }
-  if (typeof autoUpdate === "function") {
-    await autoUpdate();
   }
 }
 

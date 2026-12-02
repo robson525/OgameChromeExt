@@ -65,12 +65,6 @@
     },
     {
       "matches": [
-        "https://*.ogame.gameforge.com/*&component=lfbuildings*"
-      ],
-      "js": ["scripts/formasDeVida.js"]
-    },
-    {
-      "matches": [
         "https://*.ogame.gameforge.com/*&component=fleetdispatch*"
       ],
       "js": [
