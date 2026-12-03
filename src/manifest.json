@@ -18,9 +18,10 @@
       ],
       "js": [
         "thirdParty/jquery-4.0.0.min.js", 
-        "scripts/shared/globalFunctions.js", 
+        "scripts/shared/globalFunctions.js",
+        "scripts/shared/constants.js",
         "scripts/autoUpdate/autoUpdate.js",
-        "scripts/shared/configs.js"        
+        "scripts/shared/configs.js"
       ],
       "css": ["css/autoUpdate.css"]
     },
@@ -78,6 +79,12 @@
         "https://*.ogame.gameforge.com/*&component=messages*"
       ],
       "js": ["scripts/frota/frotaAtacar.js"]
+    },
+    {
+      "matches": [
+        "https://*.ogame.gameforge.com/*&component=lfbuildings*"
+      ],
+      "js": ["scripts/autoUpdate/autoUpdateFormaDeVida.js"]
     }
   ]
 }

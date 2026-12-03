@@ -57,7 +57,7 @@ async function autoUpdateClick(btn) {
         btn.addClass('enabled');
     }
 
-    ogameExtConfig.autoUpdate[currentPlanetName][currentView] = autoUpdateList;
+    ogameExtConfig.autoUpdate[currentPlanet.name][currentView] = autoUpdateList;
     await chrome.storage.local.set({ [STORAGE_CONFIGS_ID]: { ...ogameExtConfig, autoUpdate: ogameExtConfig.autoUpdate } });
     await reloadPage(0.1);
 }
@@ -90,11 +90,16 @@ async function loadAutoUpdateIcons() {
 }
 
 async function checkAutoUpdateViewDefault() {
+    if(!autoUpdateList || autoUpdateList.length === 0) {
+        console.log(getTime(), 'No technologies in the auto-update list.');
+        goToTheNextUpgradeablePlanet();
+    }
+
     for (const technologyObj of autoUpdateList) {        
         const technology = getTechnologyByName(technologyObj.name);
         if(!technology) {
-            console.log(getTime(), 'Technology not found:', technologyObj.name);
-            return;
+            console.log(getTime(), 'Technology not found: "' + technologyObj.name + '"');
+            continue;
         }
 
         if(technology.isUpgradeable) {
@@ -112,7 +117,7 @@ async function goToTheNextUpgradeablePlanet() {
         return;
     }
 
-    const currentPlanetIndex = planetsObj.findIndex(planet => planet.name === currentPlanetName);
+    const currentPlanetIndex = planetsObj.findIndex(planet => planet.name === currentPlanet.name);
 
     for(let i = currentPlanetIndex + 1; i < planetsObj.length; i++) {
         const planetObj = planetsObj[i];
@@ -126,7 +131,7 @@ async function goToTheNextUpgradeablePlanet() {
         }
     }
     const firstAutoUpdatePlanetName = Object.keys(ogameExtConfig.autoUpdate)[0];
-    if(currentPlanetName != firstAutoUpdatePlanetName 
+    if(currentPlanet.name != firstAutoUpdatePlanetName 
         && ogameExtConfig.autoUpdate[firstAutoUpdatePlanetName][currentView] 
         && ogameExtConfig.autoUpdate[firstAutoUpdatePlanetName][currentView].length > 0) 
     {
@@ -164,11 +169,11 @@ async function autoUpdate() {
         console.log(getTime(), "Auto-update skipped.");
         return;
     }
-    console.log(getTime(), "Loading auto-update for: ", currentPlanetName, currentView);
+    console.log(getTime(), "Loading auto-update for: ", currentPlanet.name, currentView);
     ogameExtConfig.autoUpdate = ogameExtConfig.autoUpdate || {};
-    ogameExtConfig.autoUpdate[currentPlanetName] = ogameExtConfig.autoUpdate[currentPlanetName] || {};
-    ogameExtConfig.autoUpdate[currentPlanetName][currentView] = ogameExtConfig.autoUpdate[currentPlanetName][currentView] || [];    
-    autoUpdateList = ogameExtConfig.autoUpdate[currentPlanetName][currentView];
+    ogameExtConfig.autoUpdate[currentPlanet.name] = ogameExtConfig.autoUpdate[currentPlanet.name] || {};
+    ogameExtConfig.autoUpdate[currentPlanet.name][currentView] = ogameExtConfig.autoUpdate[currentPlanet.name][currentView] || [];    
+    autoUpdateList = ogameExtConfig.autoUpdate[currentPlanet.name][currentView];
 
     await loadAutoUpdateIcons();
     await loadAutoUpdateView();

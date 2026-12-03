@@ -1,5 +1,3 @@
-const resourcesEnergy = parseInt(jQuery("#top #resourcesbarcomponent #resources_energy").html());
-
 async function checkSolarPlant() {
     if(resourcesEnergy < 0) {
         console.log(getTime(), 'Energy resources are negative.');
@@ -34,7 +32,14 @@ async function checkAutoUpdateView() {
     const deuteriumSynthesizer = await getTechnologyObjByClass("deuteriumSynthesizer");
     const deuteriumStorage = await getTechnologyObjByClass("deuteriumStorage");
 
-    if(metalMine.level <= (crystalMine.level + 2) && metalMine.isUpgradeable) {
+
+    if(resourcesMetalOvermark && metalStorage.isUpgradeable){
+        await upgradeTechnology(metalStorage.technology);
+    } else if(resourcesCrystalOvermark && crystalStorage.isUpgradeable){
+        await upgradeTechnology(crystalStorage.technology);
+    } else if(resourcesDeuteriumOvermark && deuteriumStorage.isUpgradeable){
+        await upgradeTechnology(deuteriumStorage.technology);
+    } else if(metalMine.level <= (crystalMine.level + 2) && metalMine.isUpgradeable) {
         await upgradeTechnology(metalMine.technology);
     } else if(crystalMine.level <= (deuteriumSynthesizer.level + 3) && crystalMine.isUpgradeable) {
         await upgradeTechnology(crystalMine.technology);

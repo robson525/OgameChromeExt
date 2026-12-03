@@ -1,4 +1,3 @@
-const planetsUpgradeList = ["Colonia5", "Illidan", "Arthas"];
 
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 const getTime = () => {
@@ -31,11 +30,14 @@ function getPlanetObj(planet) {
     };
 }
 
+function getTechnologies() {
+    return jQuery("#technologies li.technology");
+}
 function getTechnology(technology) {
     return jQuery("#technologies li.technology." + technology);
 }
 function getTechnologyName(technology) {
-    return jQuery(technology).attr("aria-label").trim();
+    return jQuery(technology).attr("aria-label");
 }
 function getTechnologyLevel(technology) {
     return parseInt(jQuery(technology).find("span.level span.stockAmount").html());
@@ -78,38 +80,6 @@ function getHightlightPlanet(){
          return jQuery(jQuery("#planetList div.smallplanet")[0]);
     }
 }
-function getHightlightPlanetName(){
-    const currentPlanet = getHightlightPlanet();
-    return currentPlanet.find(".planet-name").html().trim();
-}
-
-function isCurrentPlanetInUpgradeList(){
-    const currentPlanet = getHightlightPlanetName();
-    const isUpgradeable = planetsUpgradeList.includes(currentPlanet);
-    if(isUpgradeable) {
-        console.log(getTime(), 'Current planet is in the upgrade list. Proceeding...');
-    } else {
-        console.log(getTime(), 'Current planet is not in the upgrade list. Exiting...');
-    }
-    return isUpgradeable;
-}
-
-function getPlanetsUpgradeable(icon){
-    const planets = getPlanets();
-    const upgradeablePlanets = [];
-    for(let i = 0; i < planets.length; i++) {
-        const planet = jQuery(planets[i]);
-        const planetName = planet.find(".planet-name").html().trim();  
-        const constructionIcons = planet.parent().find("div.constructionIcons a.constructionIcon " + icon);
-        if(constructionIcons.length > 0) {
-            //console.log(getTime(), 'Construction in progress on planet: ' + planetName);
-        } else {
-            upgradeablePlanets.push(planetName);
-            //console.log(getTime(), 'No construction in progress on planet: ' + planetName);
-        }
-    }
-    return upgradeablePlanets;
-}
 
 async function goToPlanet(planetName){
     const planet = jQuery("#planetList div.smallplanet .planet-name").filter(function() {
@@ -126,7 +96,6 @@ async function goToPlanet(planetName){
 function checkAtack(){
     const attackAlert = jQuery("#pageContent #top #notificationbarcomponent #attack_alert");
     if(attackAlert.length > 0) {
-        const currentPlanet = getHightlightPlanetName();
         const planetAlert = jQuery("#planetList div.smallplanet .ogi-planet_alert");
         for(let i = 0; i < planetAlert.length; i++) {
             const planet = planetAlert[i];
@@ -134,8 +103,8 @@ function checkAtack(){
             const planetkoords = jQuery(planet).parent().find(".planet-koords").html().trim();
             console.log(getTime(), 'Planet alert detected: ' + planetName + ' (' + planetkoords + ')');
             
-            if(currentPlanet == planetName) {
-                console.log(getTime(), 'Current planet is under attack: ' + currentPlanet);
+            if(currentPlanet.name == planetName) {
+                console.log(getTime(), 'Current planet is under attack: ' + currentPlanet.name);
                 // Add any additional logic for handling the current planet under attack here.
             }
             else {

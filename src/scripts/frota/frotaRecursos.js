@@ -9,8 +9,7 @@ async function loadMainTarget() {
 async function goToNextPlanet() {
     console.log(getTime(), 'Going to the next planet.');
     const planets = getPlanets();
-    const currentPlanet = getHightlightPlanetName();
-    const currentIndex = planets.toArray().findIndex(planet => jQuery(planet).find(".planet-name").html().trim() === currentPlanet);
+    const currentIndex = planets.toArray().findIndex(planet => jQuery(planet).find(".planet-name").html().trim() === currentPlanet.name);
     const nextIndex = (currentIndex + 1) % planets.length;
 
     if(nextIndex > 0){
@@ -25,7 +24,7 @@ async function goToNextPlanet() {
     }
 }
 
-async function sendShips(currentPlanet) {
+async function sendShips() {
     await delay(100);
     let oglDispatch;
     do{
@@ -70,13 +69,13 @@ async function sendShips(currentPlanet) {
     if(sendFleet.hasClass('off') === false) {
         sendFleet[0].click();
         console.log(getTime(), 'Fleet sent.');
-        await saveLastSent(currentPlanet);
+        await saveLastSent();
     } else {
         console.log(getTime(), 'Fleet not sent, send button is off.');
     }
 }
 
-async function saveLastSent(currentPlanet) {
+async function saveLastSent() {
 
     ogameExtConfig.sendResources.lastSent = currentPlanet;
     if(!ogameExtConfig.sendResources.alreadySent)
@@ -91,7 +90,6 @@ async function sendResources() {
         await loadMainTarget();
     }
 
-    const currentPlanet = getPlanetObj(getHightlightPlanet());
     console.log(getTime(), 'Current planet: ' + currentPlanet.name);
 
     if(currentPlanet.name === ogameExtConfig.sendResources.target.name){
@@ -105,7 +103,7 @@ async function sendResources() {
         return;
     }
 
-    await sendShips(currentPlanet);
+    await sendShips();
 }
 
 async function main() {
