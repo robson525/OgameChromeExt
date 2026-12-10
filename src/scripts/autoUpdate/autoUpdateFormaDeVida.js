@@ -1,12 +1,17 @@
 async function checkFarm(resources) {
 
-    console.log(getTime(), 'Resources needs to be updated');
+    console.log(getTime(), 'Checking farm...');
     
     const farm = resources[1];
     const farmObj = getTechnologyObj(farm);
     const houseObj = getTechnologyObj(resources[0]);
 
-    if(farmObj.isUpgradeable && farmObj.level <= houseObj.level) {
+    if(resourcesFood > 0 && farmObj.level > houseObj.level) {
+        console.log(getTime(), 'Farm level is higher than house level and there is food available');
+        return false;
+    }
+
+    if(farmObj.isUpgradeable) {
         upgradeTechnology(farm);
         return true;
     }

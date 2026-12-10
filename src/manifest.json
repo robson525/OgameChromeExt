@@ -3,10 +3,6 @@
   "description": "Ogame facilitations",
   "version": "1.0",
   "manifest_version": 3,
-  "action": {
-    "default_popup": "index.html",
-    "default_icon": "images/logo.png"
-  },
   "permissions": [
     "storage",
     "activeTab"
@@ -72,7 +68,8 @@
         "scripts/frota/frotaRecursos.js", 
         "scripts/frota/frotaAtacar.js", 
         "scripts/frota/frotaEspionar.js",
-        "scripts/frota/frota.js"]
+        "scripts/frota/frota.js"],
+      "css": ["css/fleetdispatch.css"]
     },
     {
       "matches": [

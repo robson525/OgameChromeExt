@@ -45,13 +45,14 @@ async function choosePlaned() {
     }
 
     const cargo = parseInt(row.find("td.ogl-cargo-choice")[0].innerText);
-    if(cargo < 10) {
+    if(cargo < 100) {
         console.log("Cargo too small.");
         await deleteMessage(row);
         await choosePlaned();
         return;
     }
 
+    await delay(500);
     ogameExtConfig.attack.enabled = true;
     saveAttack(ogameExtConfig.attack);
     row.find("td.ogl-cargo-choice a")[0].click();

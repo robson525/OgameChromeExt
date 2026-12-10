@@ -1,0 +1,6 @@
+#pageContent #middle #fleetdispatchcomponent #fleet1 #buttonz #allornone .allornonewrap .secondcol {
+    button.fleetdispatch{
+        cursor: pointer;
+        border-radius: 4px;
+    }
+}

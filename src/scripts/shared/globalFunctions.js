@@ -7,9 +7,10 @@ const getTime = () => {
 
 async function reloadPage(seconds) {
     console.log(getTime(),  'Reloading the page in ' + seconds + ' seconds ...');
-    await delay(1000 * seconds);
-    console.log(getTime(),  'Reloading the page ...');
-    window.location.reload();
+    setInterval(() => {
+        console.log(getTime(),  'Reloading the page ...');
+        window.location.reload();
+    }, 1000 * seconds);
 }
 
 function getPlanetObj(planet) {
@@ -42,6 +43,9 @@ function getTechnologyName(technology) {
 function getTechnologyLevel(technology) {
     return parseInt(jQuery(technology).find("span.level span.stockAmount").html());
 }
+function getTechnologyAmount(technology) {
+    return jQuery(technology).find("span.amount").attr("data-value");
+}
 function getTechnologyStatus(technology) {
     return jQuery(technology).attr("data-status").trim();
 }
@@ -73,9 +77,12 @@ function getPlanetsNames(){
 }
 
 function getHightlightPlanet(){
-    const planets = getPlanets();
-    if(planets.length > 1) {
-        return jQuery("#planetList div.hightlightPlanet");
+    const hightlightPlanet = jQuery("#planetList div.hightlightPlanet");
+    const hightlightMoon = jQuery("#planetList div.hightlightMoon");
+    if(hightlightPlanet.length > 0) {
+        return hightlightPlanet;
+    } else if(hightlightMoon.length > 0){
+        return hightlightMoon;
     } else {
          return jQuery(jQuery("#planetList div.smallplanet")[0]);
     }
@@ -125,8 +132,8 @@ function goToView(view){
     }
 }
 
-async function main() {
+async function gbMain() {
     await delay(2000);
     await checkAtack();
 }
-main();
+gbMain();

@@ -25,7 +25,7 @@ async function goToNextPlanet() {
 }
 
 async function sendShips() {
-    await delay(100);
+    console.log(getTime(), 'Sending ships');
     let oglDispatch;
     do{
         oglDispatch = jQuery("#pageContent .content .ogl-dispatch");
@@ -52,8 +52,9 @@ async function sendShips() {
     jQuery("#pageContent #fleetboxdestination #target .coords #system")[0].value = ogameExtConfig.sendResources.target.system;
     console.log(getTime(), 'Filling position to ' + ogameExtConfig.sendResources.target.planet + '.');
     jQuery("#pageContent #fleetboxdestination #target .coords #position")[0].value = ogameExtConfig.sendResources.target.planet;
-    jQuery("#pageContent #fleetboxdestination #target .coords #position").trigger('change');
-    jQuery("#pageContent #fleetboxdestination #target .coords #position").trigger('keyup');
+    jQuery("#pageContent #fleetboxdestination #target .coords #position")[0].dispatchEvent(new Event('input', { bubbles: true }));
+    jQuery("#pageContent #fleetboxdestination #target .coords #position")[0].dispatchEvent(new Event('change', { bubbles: true }));
+    jQuery("#pageContent #fleetboxdestination #target .coords #position")[0].dispatchEvent(new Event('keyup', { bubbles: true }));
 
     jQuery("#pageContent #fleetboxdestination #target .target .planet_selected")[0].click();
     await delay(1000);
@@ -99,6 +100,13 @@ async function sendResources() {
     }
     if(ogameExtConfig.sendResources.alreadySent && ogameExtConfig.sendResources.alreadySent.includes(currentPlanet.koords)) {
         console.log(getTime(), 'Resources have already been sent from this planet.');
+        await goToNextPlanet();
+        return;
+    }
+
+    await delay(500);
+    if (jQuery("#pageContent #fleetdispatchcomponent #fleet1 #warning .noShips").length > 0) {
+        console.log(getTime(), 'No ships available to send.');
         await goToNextPlanet();
         return;
     }
