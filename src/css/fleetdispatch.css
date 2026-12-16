@@ -2,5 +2,8 @@
     button.fleetdispatch{
         cursor: pointer;
         border-radius: 4px;
+        height: 30px;
+        width: 30px;
+        margin: 2px;
     }
 }

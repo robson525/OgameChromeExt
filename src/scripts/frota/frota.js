@@ -12,7 +12,7 @@ function getShipsObj(){
     return ships.map((i, ship) => getShipObj(ship));
 }
 
-async function selectFleetButtonClick(quantity) {
+function selectFleetButtonClick(quantity) {
     console.log(getTime(), "Fleet button clicked", quantity);
 
     for(const ship of getShipsObj()) {
@@ -26,18 +26,47 @@ async function selectFleetButtonClick(quantity) {
     }
 }
 
-async function selectFleet12ButtonClick() {
-    await selectFleetButtonClick(1/2);
+async function addButtonsFleetPercent(buttonsArea) {
+    const html = '<button class="fleetdispatch select-percent"></button>';
+
+    for(const i of [2, 3, 4, 5, 6]) {
+        const button = jQuery(html);
+        button.text("1/" + i);
+        button.attr("title", "Select 1/" + i);
+        button.attr("data-value", i);
+        
+        buttonsArea.append(button);
+        button[0].addEventListener("click", () => selectFleetButtonClick(1 / i));
+    }
+    
 }
-async function selectFleet13ButtonClick() {
-    await selectFleetButtonClick(1/3);
+
+async function sendResourcesClick() {
+
+    if(ogameExtConfig.sendResources && ogameExtConfig.sendResources.enabled) {
+        console.log(getTime(), "Disabling send resources");
+        await saveSendResources({ enabled: false });
+        return;
+    }
+
+    ogameExtConfig.sendResources.enabled = true;
+
+    console.log(getTime(), 'Main target loaded: ' + currentPlanet.name + ' (' + currentPlanet.koords + ')');
+    ogameExtConfig.sendResources.target = currentPlanet;
+
+    await saveSendResources(ogameExtConfig.sendResources);
+    sendResources();
 }
-async function selectFleet14ButtonClick() {
-    await selectFleetButtonClick(1/4);
+
+async function addButtonsSendResources(buttonsArea) {
+
+    const html = '<button class="fleetdispatch transfer" title="Send Resources"></button>';
+    const button = jQuery(html);
+    buttonsArea.append(button);
+    button[0].addEventListener("click", async () => sendResourcesClick(1));
 }
 
 async function addButtons() {
-    
     const nextObj = jQuery("#pageContent #middle #fleetdispatchcomponent #fleet1 #buttonz #allornone .allornonewrap .secondcol");
     if(nextObj.length === 0) {
         console.log(getTime(), 'Buttons area not found');
@@ -45,23 +74,11 @@ async function addButtons() {
     }
 
     const buttonsArea = jQuery('<div class="secondcol fleft "></div>');
-    const html = '<button class="fleetdispatch select-percent" style="height: 32px; width: 32px;"></button>';
 
-    const button12 = jQuery(html);
-    button12.text('1/2');
-    const button13 = jQuery(html);
-    button13.text('1/3');
-    const button14 = jQuery(html);
-    button14.text('1/4');
-    
-    buttonsArea.append(button12);
-    buttonsArea.append(button13);
-    buttonsArea.append(button14);
+    await addButtonsFleetPercent(buttonsArea);
+    await addButtonsSendResources(buttonsArea);
+
     nextObj.after(buttonsArea);
-
-    button12[0].addEventListener("click", selectFleet12ButtonClick);
-    button13[0].addEventListener("click", selectFleet13ButtonClick);
-    button14[0].addEventListener("click", selectFleet14ButtonClick);
 }
 
 async function main() {    

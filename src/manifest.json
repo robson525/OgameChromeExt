@@ -38,9 +38,10 @@
         "https://*.ogame.gameforge.com/*&component=galaxy*"
       ],
       "js": [
-        "scripts/artefatos.js",
+        "scripts/galaxy.js",
         "scripts/frota/frotaEspionar.js"
-      ]
+      ],
+      "css": ["css/galaxy.css"]
     },
     {
       "matches": [
